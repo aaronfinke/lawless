@@ -36,3 +36,4 @@ lawless_inherited_draft.md
 
 # Local residual-systematic diagnostics, not part of the program
 tools/
+.venv-docs/
