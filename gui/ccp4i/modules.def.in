@@ -1,0 +1,28 @@
+#CCP4I VERSION CCP4Interface 1.2.7
+#CCP4I SCRIPT DEF modules
+#CCP4I DATE 27 Nov 2026
+#CCP4I USER lawless
+#
+# User module file for ccp4i.  ccp4i reads $HOME/.CCP4/unix/modules.def after
+# its own etc/modules.def; modules that already exist (datred, programlist)
+# are not redefined, so the tasks below are appended to them.
+PROJECT                   _text                     CCP4
+TITLE                     _text                     "CCP4 Program Interface"
+MODULE_LIST               _list                     "datred programlist"
+N_MODULES                 _int                      2
+MODULE_NAME,1             _text                     datred
+MODULE_TITLE,1            _text                     "Data Reduction and Analysis"
+MODULE_TASK_LIST,1        _list_of_text             "{Scale Laue or Neutron Data (Lawless)}"
+MODULE_NAME,2             _text                     programlist
+MODULE_TITLE,2            _text                     "Program List"
+MODULE_TASK_LIST,2        _list_of_text             "Lawless"
+N_FOLDERS                 _int                      0
+N_TASKS                   _int                      2
+TASK_TITLE,1              _text                     "Scale Laue or Neutron Data (Lawless)"
+TASK_NAME,1               _text                     lawless
+TASK_MODULE,1             _list                     datred
+TASK_DESCRIPT,1           _text                     "Scale and merge Laue/neutron data with wavelength normalisation (lawless)"
+TASK_TITLE,2              _text                     Lawless
+TASK_NAME,2               _text                     lawless
+TASK_MODULE,2             _list                     programlist
+TASK_DESCRIPT,2           _text                     "Scale and merge Laue/neutron data with wavelength normalisation (lawless)"

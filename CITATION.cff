@@ -22,6 +22,19 @@ keywords:
   - wavelength normalization
 references:
   - type: article
+    title: "lawless: Normalization, Scaling, and Merging of Laue Data in the AIMLESS Framework"
+    authors:
+      - family-names: Finke
+        given-names: Aaron D.
+        orcid: "https://orcid.org/0000-0002-6842-1122"
+    status: preprint
+    identifiers:
+      - type: other
+        value: "arXiv:2611.28131"
+    url: "https://arxiv.org/abs/2611.28131"
+    doi: "10.48550/arXiv.2611.28131"
+    year: 2026
+  - type: article
     title: "How good are my data and what is the resolution?"
     authors:
       - family-names: Evans

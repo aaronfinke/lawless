@@ -1,0 +1,163 @@
+#======================================================================
+#
+# lawless run script (CCP4i)
+#
+#   [POINTLESS] -> lawless -> [ctruncate on each merged file]
+#
+# lawless writes its gnuplot scripts (LAMBDANORM.plt, NORMPLOT.plt, ...)
+# under fixed names in the current directory, so it is run inside a
+# directory of its own and the files are then renamed into the project
+# directory with the job's file root.
+#
+#======================================================================
+
+set root [SetOutputFileRoot]
+set xml_outfiles ""
+
+set hklout_root [file rootname $HKLOUT]
+set hklout_ext  [file extension $HKLOUT]
+if { $hklout_ext == "" } { set hklout_ext .mtz }
+
+set workdir "[SetOutputFileRoot -tmp]_lawless"
+file delete -force $workdir
+file mkdir $workdir
+
+#-----------------------------------------------------------------------
+# POINTLESS (optional)
+#-----------------------------------------------------------------------
+if { $RUN_POINTLESS } {
+  set pexe [string trim $POINTLESS_EXE]
+  if { $pexe == "" || $pexe == "pointless" } { set pexe [BinPath pointless] }
+
+  set SORTED_HKL [GetTmpFileName -ext mtz]
+  if { $POINTLESS_MODE == "COPY" } {
+    WriteComFile pointless_script "copy\n"
+  } else {
+    WriteComFile pointless_script "\n"
+  }
+  set PXML "${root}_pointless.xml"
+  lappend xml_outfiles $PXML
+  set cmd "\"$pexe\" HKLIN \"$HKLIN\" HKLOUT \"$SORTED_HKL\" XMLOUT \"$PXML\""
+  set status [Execute $cmd $pointless_script program_status report]
+} else {
+  set SORTED_HKL $HKLIN
+}
+
+#-----------------------------------------------------------------------
+# lawless
+#-----------------------------------------------------------------------
+CreateComScript lawless lawless_script
+
+set SCALESFILE  "${root}.scales"
+set ROGUESFILE  "${root}_rogues.log"
+set NORMPLOTF   "${root}_normplot.xmgr"
+set ANOMPLOTF   "${root}_anomplot.xmgr"
+set CORRELPLOTF "${root}_correlplot.xmgr"
+set ROGUEPLOTF  "${root}_rogueplot.xmgr"
+set LXML        "${root}_lawless.xml"
+lappend xml_outfiles $LXML
+
+set want_merged   [expr { $OUTPUT_TYPE != "UNMERGED" }]
+set want_unmerged [expr { $OUTPUT_TYPE != "MERGED" }]
+
+# With ctruncate the merged intensities are intermediate files
+if { $DO_TRUNCATE && $want_merged } {
+  set LAWLESS_HKLOUT [file join $workdir lawless.mtz]
+} else {
+  set LAWLESS_HKLOUT $HKLOUT
+}
+set UNMERGEDFILE "${hklout_root}_unmerged${hklout_ext}"
+
+set cmd "\"$LAWLESS_EXE\" HKLIN \"$SORTED_HKL\" HKLOUT \"$LAWLESS_HKLOUT\""
+if { $want_unmerged } { append cmd " UNMERGEDOUT \"$UNMERGEDFILE\"" }
+append cmd " SCALES \"$SCALESFILE\" ROGUES \"$ROGUESFILE\""
+append cmd " NORMPLOT \"$NORMPLOTF\" ANOMPLOT \"$ANOMPLOTF\""
+append cmd " CORRELPLOT \"$CORRELPLOTF\" ROGUEPLOT \"$ROGUEPLOTF\""
+append cmd " XMLOUT \"$LXML\""
+
+set here [pwd]
+cd $workdir
+set status [Execute $cmd $lawless_script program_status report -noexit]
+cd $here
+if { !$status } {
+  file delete -force $workdir
+  TerminateScript 0 -report "lawless failed: $report"
+}
+
+# Plot and table files, where they were written
+foreach f [list $SCALESFILE $ROGUESFILE $NORMPLOTF $ANOMPLOTF $CORRELPLOTF $ROGUEPLOTF] {
+  if { [file exists $f] } { AddOutputFile $f PROJECT }
+}
+
+# gnuplot scripts: fixed names in the work directory -> project directory
+foreach plt { LAMBDANORM NORMPLOT ANOMPLOT CORRELPLOT ROGUEPLOT } {
+  set src [file join $workdir $plt.plt]
+  if { [file exists $src] } {
+    set dst "${root}_$plt.plt"
+    MoveFile $src $dst -overwrite
+    AddOutputFile $dst PROJECT
+    WriteToLog "gnuplot script $plt.plt saved as $dst\n(view with: gnuplot -p \"$dst\")"
+  }
+}
+
+# Unmerged file(s): one, or one per dataset
+if { $want_unmerged } {
+  foreach f [glob -nocomplain "${hklout_root}_unmerged*${hklout_ext}"] {
+    AddOutputFile $f PROJECT
+  }
+}
+
+#-----------------------------------------------------------------------
+# ctruncate on each merged file
+#-----------------------------------------------------------------------
+if { $want_merged } {
+  if { $DO_TRUNCATE } {
+    # lawless.mtz for one dataset, lawless_<dataset>.mtz for several
+    set merged [lsort [glob -nocomplain [file join $workdir lawless*.mtz]]]
+    if { [llength $merged] == 0 } {
+      TerminateScript 0 -report "lawless wrote no merged MTZ file"
+    }
+    # Anomalous columns for ctruncate: lawless keeps I(+)/I(-) unless
+    # Friedel pairs are merged (ANOMALOUS OFF, or the PROBE NEUTRON default)
+    if { $ANOMALOUS_MODE == "ON" } {
+      set use_anom 1
+    } elseif { $ANOMALOUS_MODE == "OFF" || $PROBE == "NEUTRON" } {
+      set use_anom 0
+    } else {
+      set use_anom 1
+    }
+    foreach hkltmp $merged {
+      set tail [file rootname [file tail $hkltmp]]
+      if { $tail == "lawless" } {
+        set suffix ""
+        set final $HKLOUT
+      } else {
+        set suffix [string range $tail [string length lawless] end]
+        set final "${hklout_root}${suffix}${hklout_ext}"
+      }
+
+      CreateComScript ctruncate ctruncate_script
+      set TXML "${root}${suffix}_ctruncate.xml"
+      lappend xml_outfiles $TXML
+      set cmd "[BinPath ctruncate] -hklin \"$hkltmp\" -hklout \"$final\""
+      append cmd " -colin \"/*/*/\\\[IMEAN,SIGIMEAN\\\]\""
+      if { $use_anom } {
+        append cmd " -colano \"/*/*/\\\[I(+),SIGI(+),I(-),SIGI(-)\\\]\""
+      }
+      append cmd " -xmlout \"$TXML\""
+      set status [Execute $cmd $ctruncate_script program_status report]
+      AddOutputFile $final PROJECT
+    }
+  } else {
+    set merged [glob -nocomplain $HKLOUT]
+    if { [llength $merged] == 0 } {
+      # several datasets: <root>_<dataset>.mtz
+      foreach f [glob -nocomplain "${hklout_root}_*${hklout_ext}"] {
+        if { ![string match "*_unmerged*" $f] } { lappend merged $f }
+      }
+    }
+    foreach f $merged { AddOutputFile $f PROJECT }
+  }
+}
+
+file delete -force $workdir

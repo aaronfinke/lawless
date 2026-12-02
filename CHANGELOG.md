@@ -10,6 +10,25 @@ number.
 
 ## [Unreleased]
 
+### Added
+- **A ccp4i task for lawless** (`gui/ccp4i/`). `gui/ccp4i/install.sh`
+  installs it into `~/.CCP4`, with no change to the CCP4 installation and no
+  rebuild of CCP4. It appears as "Scale Laue or Neutron Data (Lawless)" under
+  Data Reduction and Analysis. It covers the wavelength normalisation
+  (Chebyshev or GP), `PROBE`, `LORENTZ`, `LAMBDAONLY`/`ONLYMERGE`, scale model,
+  SD correction including `SDLAMBDA`, and plot options. POINTLESS can run
+  first and ctruncate after. Inputs are checked before running. See
+  `gui/ccp4i/README.md`.
+- **Documentation website** at <https://aaronfinke.github.io/lawless/>,
+  built with MkDocs Material from `docs/` and deployed by GitHub Actions on
+  every push to `main`. It brings the README, `lawless.md` and the aimless
+  documentation together in one place: installation, preparing the input MTZ,
+  the Laue workflow, a guide to each Laue and neutron feature, a reference for
+  every keyword, and the scaling algorithm, partials and outlier appendices,
+  with the equations typeset.
+- **The lawless preprint** ([arXiv:2611.28131](https://arxiv.org/abs/2611.28131))
+  is cited in `CITATION.cff`, the README and the documentation.
+
 ## [0.1.7] - 2026-11-15
 
 ### Fixed

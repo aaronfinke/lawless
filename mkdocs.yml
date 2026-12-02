@@ -1,0 +1,117 @@
+site_name: lawless
+site_description: Scaling and merging of Laue and neutron diffraction data, with wavelength normalisation
+site_url: https://aaronfinke.github.io/lawless/
+site_author: Phil Evans and Aaron Finke
+repo_url: https://github.com/aaronfinke/lawless
+repo_name: aaronfinke/lawless
+edit_uri: edit/main/docs/
+copyright: Copyright &copy; Phil Evans and Aaron Finke. BSD 3-Clause License.
+
+theme:
+  name: material
+  icon:
+    logo: material/chart-bell-curve
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: teal
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: teal
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+  - pymdownx.tabbed:
+      alternate_style: true
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+
+extra_css:
+  - stylesheets/extra.css
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - Installation: getting-started/installation.md
+      - Preparing the input file: getting-started/input-files.md
+      - Scaling Laue data: getting-started/workflow.md
+      - Running the program: getting-started/running.md
+  - User guide:
+      - The scale model: guide/scale-model.md
+      - Wavelength normalisation: guide/wavelength-normalisation.md
+      - Lorentz correction: guide/lorentz.md
+      - Error model: guide/error-model.md
+      - Neutron data: guide/neutrons.md
+      - Output files and plots: guide/output.md
+      - Comparing runs: guide/comparing-runs.md
+  - Keywords:
+      - keywords/index.md
+      - Laue and neutron keywords: keywords/laue.md
+      - Scaling and merging keywords: keywords/scaling.md
+      - Files and output keywords: keywords/files.md
+  - Reference:
+      - File formats: reference/files.md
+      - Scaling algorithm: reference/scaling-algorithm.md
+      - Partially recorded reflections: reference/partials.md
+      - Outlier rejection: reference/outliers.md
+      - Data from Denzo: reference/denzo.md
+  - About:
+      - Changelog: about/changelog.md
+      - aimless release notes: about/aimless-release-notes.md
+      - Citing and licence: about/citing.md
+      - References: about/references.md
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn

@@ -1,0 +1,116 @@
+#CCP4I VERSION CCP4Interface 1.2.7
+#CCP4I SCRIPT DEF lawless
+#CCP4I DATE 27 Nov 2026
+#CCP4I USER lawless
+#
+# Parameters for the lawless (Laue / neutron scaling) task.
+# Menu parameters take their value (not their label) as default.
+
+TITLE                   _title_text             ""
+
+INPUT_FILES             _list_of_text           "HKLIN"
+OUTPUT_FILES            _list_of_text           "HKLOUT"
+
+#------------------------------------------------------------ files
+HKLIN                   _MTZ_file               ""
+DIR_HKLIN               _default_dirs           ""
+HKLOUT                  _MTZ_file               ""
+DIR_HKLOUT              _default_dirs           ""
+
+# Executables.  install.sh substitutes the paths given at install time.
+LAWLESS_EXE             _text                   "@LAWLESS_EXE@"
+POINTLESS_EXE           _text                   "@POINTLESS_EXE@"
+
+RUN_POINTLESS           _logical                0
+POINTLESS_MODE          _lawless_pointless_mode COPY
+
+#------------------------------------------------------------ protocol
+RUN_MODE                _lawless_run_mode       FULL
+PROBE                   _lawless_probe          XRAY
+PROBE_INSTRUMENT        _lawless_instrument     TOF
+ANOMALOUS_MODE          _lawless_anomalous      DEFAULT
+OUTPUT_TYPE             _lawless_output         BOTH
+OUTPUT_TYPE_KEY         _text                   "MERGED UNMERGED"
+RUN_TRUNCATE            _logical                1
+
+#------------------------------------------------------------ exclusions
+EXCLUDE_RESOLUTION      _logical                0
+EXCLUDE_RESOLUTION_MIN  _positivereal           ""
+EXCLUDE_RESOLUTION_MAX  _positivereal           ""
+EXCLUDE_BATCH           _logical                0
+N_EXCLUDE_BATCH         _positiveint            1
+EXCLUDE_BATCH_DEFINE,0  _lawless_batch_define   RANGE
+EXCLUDE_BATCH_LIST,0    _list_of_int            ""
+EXCLUDE_BATCH_FIRST,0   _int                    ""
+EXCLUDE_BATCH_LAST,0    _int                    ""
+EXCLUDE_BATCH_DEFINE,1  _lawless_batch_define   RANGE
+EXCLUDE_BATCH_LIST,1    _list_of_int            ""
+EXCLUDE_BATCH_FIRST,1   _int                    ""
+EXCLUDE_BATCH_LAST,1    _int                    ""
+
+#------------------------------------------------------------ wavelength normalisation
+LAUE_NORM               _lawless_laue_norm      NONE
+NORMLAMREF              _positivereal           ""
+
+N_CHEB                  _positiveint            2
+CHEB_DEGREE,0           _int                    6
+CHEB_LMIN,0             _positivereal           ""
+CHEB_LMAX,0             _positivereal           ""
+CHEB_DEGREE,1           _int                    6
+CHEB_LMIN,1             _positivereal           ""
+CHEB_LMAX,1             _positivereal           ""
+CHEB_DEGREE,2           _int                    6
+CHEB_LMIN,2             _positivereal           ""
+CHEB_LMAX,2             _positivereal           ""
+
+GPR_LMIN                _positivereal           ""
+GPR_LMAX                _positivereal           ""
+GPR_LENGTH_SET          _logical                0
+GPR_LENGTH              _positivereal           ""
+GPR_BINS_SET            _logical                0
+GPR_BINS                _positiveint            50
+GPR_KERNEL              _lawless_gpr_kernel     SE
+GPR_PERRUN              _logical                0
+GPR_WEIGHT              _lawless_gpr_weight     EXPECTED
+
+LORENTZ                 _logical                0
+LORENTZ_POWER           _real                   0
+
+#------------------------------------------------------------ scale model
+SCALES_MODE             _lawless_scales_mode    DEFAULT
+SCALES_SPACING          _positivereal           5
+SCALES_BFACTOR          _lawless_bfactor        DEFAULT
+SCALES_CORRECTION       _lawless_correction     NONE
+SECONDARY_LMAX          _positiveint            6
+
+#------------------------------------------------------------ refinement & rejection
+CYCLES_SET              _logical                0
+CYCLES                  _positiveint            10
+PARALLEL_SET            _logical                0
+NPROCS                  _positiveint            4
+
+REJECT_SET              _logical                0
+REJECT_SDMAX            _positivereal           4.0
+
+ICERING_NONE            _logical                0
+
+#------------------------------------------------------------ SD correction
+SD_MODE                 _lawless_sd_mode        DEFAULT
+SD_VALUES_SET           _logical                0
+SD_FAC                  _real                   1.0
+SD_B                    _real                   0.0
+SD_ADD                  _real                   0.0
+SD_LAMBDA               _logical                0
+SD_LAMBDA_SCALE_SET     _logical                0
+SD_LAMBDA_SCALE         _positivereal           1.0
+
+#------------------------------------------------------------ plots
+PLOT_GNUPLOT            _logical                1
+PLOT_XMGR               _logical                1
+
+#------------------------------------------------------------ set by lawless_run
+RESOLUTION_KEY          _text                   ""
+REFINE_KEY              _text                   ""
+SCALES_KEY              _text                   ""
+SD_KEY                  _text                   ""
+DO_TRUNCATE             _logical                1

@@ -1081,6 +1081,7 @@ without information. Check the merged I/sigma of whatever a change adds.
 | `CMakePresets.json` | All library paths for debug/release builds |
 | `.vscode/` | VSCode tasks, settings, IntelliSense config |
 | `test_data/run_aimless.sh` | Test script for `combined_sorted.mtz` |
+| `gui/ccp4i/` | ccp4i task (`tasks/`, `templates/`, `scripts/`, `modules.def.in`); `install.sh` copies into `~/.CCP4`, never into CCP4. Template writes each keyword on one line: the keyword reader does not join `-` continuations (`resolution -` silently loses limits, `exclude batch -` is a syntax error). Multi-part lines (`RESOLUTION_KEY`, `REFINE_KEY`, `SCALES_KEY`, `SD_KEY`, `OUTPUT_TYPE_KEY`) are built in `lawless_run`. Tested headless with `ccp4ish -r <jobdef> -project <p>` under a fake `HOME` |
 
 ---
 
