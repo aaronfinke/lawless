@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23929955.svg)](https://doi.org/10.5281/zenodo.23929955)
 
-lawless is a modification of CCP4 [aimless](https://www.ccp4.ac.uk/html/aimless.html) [1]. It adds tools relevant to scaling of Laue data, including:
+lawless is a modification of CCP4 [aimless](https://www.ccp4.ac.uk/html/aimless.html) [1], described in [2]. It adds tools relevant to scaling of Laue data, including:
 
 - wavelength normalisation `w(λ)` in the scale model, as a Chebyshev
   polynomial (`LAUE NORMCHEBYSHEV`) or a Gaussian process (`LAUE NORMGPR`);
@@ -13,6 +13,11 @@ lawless is a modification of CCP4 [aimless](https://www.ccp4.ac.uk/html/aimless.
   defaults (e.g. no anomalous signal checks).
 
 If these keywords are not used, it behaves the same as aimless. It is intended as a replacement for **LSCALE/LAUENORM** from the Daresbury Laue suite, and SCALA, which is the predecessor to aimless.
+
+**Documentation: <https://aaronfinke.github.io/lawless/>** — installation,
+preparing input files, the Laue workflow, every keyword, and the scaling
+algorithm. The source is in `docs/` (MkDocs); preview it with
+`pip install -r docs/requirements.txt && mkdocs serve`.
 
 ### Building
 
@@ -100,6 +105,11 @@ Scale refinement runs on one thread unless asked otherwise: `REFINE PARALLEL`
 uses as many as it judges useful, `REFINE PARALLEL <n>` uses `n`. On a
 116-batch Laue dataset, 8 threads halve the run time. Results agree with a
 single-threaded run to rounding (about 1e-5 relative), not bit for bit.
+
+### ccp4i interface
+
+`gui/ccp4i/install.sh` adds a lawless task to the classic CCP4 interface
+(ccp4i), installed into `~/.CCP4` only. See `gui/ccp4i/README.md`.
 
 ## How it differs from aimless
 
@@ -284,3 +294,5 @@ any of them with `gnuplot -p <file>`. `NOGNUPLOT` turns them all off;
 
 ### References
 [1] P.R. Evans and G. N. Murshudov, "How good are my data and what is the resolution?", *Acta Cryst.* (2013) **D69**, 1204-1214. doi: [10.1107/S0907444913000061](https://doi.org/10.1107/S0907444913000061)
+
+[2] A. D. Finke, "lawless: Normalization, Scaling, and Merging of Laue Data in the AIMLESS Framework", arXiv:2611.28131 (2026), submitted to *J. Appl. Cryst.* doi: [10.48550/arXiv.2611.28131](https://doi.org/10.48550/arXiv.2611.28131)
