@@ -65,6 +65,12 @@ the analysis still runs and still reports it.
 |---|---|---|
 | MaNDi, SNS | time-of-flight Laue, stationary exposures, spherical array of Anger cameras; 2.1–3.9 Å band | `NEUTRON TOF` |
 | LADI-III, ILL | reactor quasi-Laue, rotating crystal, cylindrical image plate; 2.8–3.8 Å band | `NEUTRON QUASILAUE` |
+| PCS, LANSCE (now defunct) | time-of-flight Laue, two-chopper system; 0.72–6.30 Å band | `NEUTRON TOF` |
+| BioCARS, APS | pink-beam X-ray Laue; 0.95–1.30 Å band | `XRAY` (default) |
+| BioMAX, MAX IV | monochromatic X-ray rotation; 0.729 Å | `XRAY` (default) |
+
+The BioMAX data are monochromatic. They are a regression test: lawless and
+AIMLESS give merged intensities on them that agree to within 1.5×10⁻⁵ σ.
 
 LADI-III is the useful counterpart to MaNDi: the crystal rotates between
 exposures, so the laboratory and crystal frames genuinely decouple, which
