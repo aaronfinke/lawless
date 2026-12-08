@@ -306,7 +306,8 @@ RESTORE [<scale_file>]
 
 `DUMP` writes all scale factors to a file after the main scaling, for
 restarting with `RESTORE` or rerunning the merge step. Without a filename, the
-logical file `SCALES` is used (assignable on the command line). `RESTORE`
+file `SCALES` is used (or the file named by the environment variable `SCALES`;
+not by a command-line argument). `RESTORE`
 reads scales and SD-correction parameters from such a file.
 
 ## REFINE
@@ -337,13 +338,15 @@ preferred: squared amplitudes from French–Wilson ("truncate") are biased.
 If I+ and I− are given, their unweighted mean is used. σ, if present, is taken
 from the next column.
 
-## EXCLUDEBATCH
+## EXCLUDE BATCH
 
 ```
-EXCLUDEBATCH <b1> <b2> <b3> ... | <b1> TO <b2>
+EXCLUDE BATCH <b1> <b2> <b3> ... | <b1> TO <b2>
 ```
 
-Batches to exclude altogether, as a list or a range.
+Batches to exclude altogether, as a list or a range. `BATCH` is a separate
+word: `EXCLUDEBATCH` is rejected as an unrecognised keyword. One range per
+line; repeat the keyword for more.
 
 ## TIE
 

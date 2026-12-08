@@ -31,9 +31,10 @@ REJECT 4
 OUTPUT MERGED UNMERGED
 ```
 
-Add `LORENTZ 4` (or `LORENTZ` alone) only if the integration program did not
-apply the Lorentz factor. The MaNDi pipeline does apply it, so this deck omits
-it.
+Add [`LORENTZ`](../guide/lorentz.md) only if the integration program did not
+apply the Lorentz factor: `LORENTZ` alone for the geometric factor
+(\(p = 0\)), or `LORENTZ 4` for the time-of-flight convention (\(p = 4\)).
+The MaNDi pipeline does apply it, so this deck omits it.
 
 ## A Chebyshev normalisation with two ranges
 
