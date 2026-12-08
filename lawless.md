@@ -124,7 +124,7 @@ REJECT 4
 OUTPUT MERGED UNMERGED
 ```
 
-   Add `LORENTZ 4` (or `LORENTZ` alone) only if the integration program did not apply the Lorentz factor. The MaNDi pipeline does apply it, so the deck above omits it.
+   Add `LORENTZ` only if the integration program did not apply the Lorentz factor: `LORENTZ` alone for the geometric factor (p = 0), or `LORENTZ 4` for the time-of-flight convention (p = 4). The MaNDi pipeline does apply it, so the deck above omits it.
 
 4. **Check the normalisation curve** in `LAMBDANORM.plt` before believing the statistics. A curve with structure finer than the physics can justify usually means too many GP training bins.
 5. **Check χ²** by resolution and intensity, and the analysis against batch. See the notes on the error model below.
@@ -294,7 +294,7 @@ Use it when χ² shows a trend against wavelength that the scale model cannot re
 
 The following behave exactly as documented in `aimless.html`:
 
-**[inherited]** `RUN` · `USESDPARAMETER` · `PARTIALS` · `INITIAL` · `INTENSITIES` · `REJECT` · `ICERING` · `RESOLUTION` · `TITLE` · `ANALYSIS` · `ONLYMERGE` · `DUMP` · `RESTORE` · `REFINE` · `EXCLUDEBATCH` · `TIE` · `OUTPUT` · `UNMERGEDOUT` · `KEEP` · `LINK` · `UNLINK` · `BINS` · `NAME` · `HKLIN` · `HKLOUT` · `XMLOUT` · `HKLREF` · `LABREF` · `XYZIN` · `ROGUES` · `PLOT` · `CELL` · `BFACTOR`
+**[inherited]** `RUN` · `USESDPARAMETER` · `PARTIALS` · `INITIAL` · `INTENSITIES` · `REJECT` · `ICERING` · `RESOLUTION` · `TITLE` · `ANALYSIS` · `ONLYMERGE` · `DUMP` · `RESTORE` · `REFINE` · `EXCLUDE BATCH` · `TIE` · `OUTPUT` · `UNMERGEDOUT` · `KEEP` · `LINK` · `UNLINK` · `BINS` · `NAME` · `HKLIN` · `HKLOUT` · `XMLOUT` · `HKLREF` · `LABREF` · `XYZIN` · `ROGUES` · `PLOT` · `CELL` · `BFACTOR`
 
 ---
 

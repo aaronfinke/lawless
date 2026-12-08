@@ -35,7 +35,7 @@ not joined.
 | [`ONLYMERGE`](scaling.md#onlymerge) | merge only, no scaling |
 | [`DUMP`, `RESTORE`](scaling.md#dump-and-restore) | save and read scales |
 | [`REFINE`](scaling.md#refine) | refinement cycles, method, threads |
-| [`EXCLUDEBATCH`](scaling.md#excludebatch) | exclude batches |
+| [`EXCLUDE BATCH`](scaling.md#exclude-batch) | exclude batches |
 | [`TIE`](scaling.md#tie) | restraints |
 | [`LINK`, `UNLINK`](scaling.md#link-and-unlink) | share surface parameters between runs |
 | [`BINS`](scaling.md#bins) | analysis bins |
