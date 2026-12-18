@@ -574,10 +574,24 @@ SDmodel CreateSDmodel(const std::vector<Run>& runlist,
   // sigmas predict.  Scaling sigma by F(lambda) divides chi^2 by F^2, so to
   // flatten it we need F^2 = chi^2, i.e. with chi^2 ~ (lambda/lref)^m the
   // exponent is SDlam = m/2.  The constant part of chi^2 is left to SdFac.
+  //
+  // The residuals are those of the SD-corrected sigmas (SdFac, SdB, SdAdd
+  // applied as in merging), since that is what the term multiplies: the trend
+  // in the uncorrected sigmas is a different one, because SdB and SdAdd act on
+  // the intensity, which varies with wavelength through the spectrum.
+  // The term is then normalised so that it leaves the overall chi^2 unchanged
+  // (SdFac is not refitted after it), i.e. it redistributes sigma between
+  // wavelengths without changing the overall level; this is done by moving
+  // the reference wavelength of the power law.
   {
     int nruns = Nruns();
     if (nruns < 1) return 0;
     double lref = (LambdaRef > 0.0) ? LambdaRef : 1.0;
+    // fit against the error model without any wavelength term
+    for (int ir = 0; ir < nruns; ++ir) {
+      sdc_full_run[ir].SetLambdaPower(0.0, lref);
+      sdc_partial_run[ir].SetLambdaPower(0.0, lref);
+    }
 
     // Accumulate per (run, resolution bin, wavelength bin).  The resolution
     // split is essential: in Laue data lambda and resolution are correlated,
@@ -594,6 +608,9 @@ SDmodel CreateSDmodel(const std::vector<Run>& runlist,
     CubeI num(nruns, std::vector<std::vector<int> >(NRESBIN,
               std::vector<int>(nbins, 0)));
     double smin = +1.0e10, smax = -1.0e10;
+    // per run, every residual used: log(lambda/lref) and delta^2, for the
+    // normalisation of the fitted term
+    std::vector<std::vector<double> > obsx(nruns), obsd2(nruns);
 
     double lmin = +1.0e10, lmax = -1.0e10;
     reflection this_refl;
@@ -619,6 +636,8 @@ SDmodel CreateSDmodel(const std::vector<Run>& runlist,
       this_refl = hkl_list.get_reflection(jr);
       int nobs = this_refl.num_observations();
       if (nobs < 2) continue;
+      // SD-corrected sigmas, as used in merging (sigI replaced in the copy)
+      CorrectReflection(this_refl);
       // leave-one-out weighted mean, so the deviation is of the observation
       // from its mates rather than from a mean it helped to define
       double sumw = 0.0, sumwi = 0.0;
@@ -654,15 +673,21 @@ SDmodel CreateSDmodel(const std::vector<Run>& runlist,
         int ib = int((std::log(ol[i]) - xlo)/dx);
         ib = Max(0, Min(nbins-1, ib));
         sumd2[ir][irs][ib] += delta2;
+        obsx[ir].push_back(std::log(ol[i]/lref));
+        obsd2[ir].push_back(delta2);
         suml[ir][irs][ib]  += std::log(ol[i]/lref);
         num[ir][irs][ib]   += 1;
       }
     }
 
     output.logTabPrintf(0, LOGFILE,
-      "\n Laue wavelength term in the SD correction: sigma' *= (lambda/%.3f)^SdLam\n"
-      "   fitted from chi^2 against wavelength, %d bins, one exponent per run\n\n"
-      "    Run   bins   SdLam   chi2(short lam)  chi2(long lam)\n", lref, nbins);
+      "\n Laue wavelength term in the SD correction: sigma' *= (lambda/lambda_0)^SdLam\n"
+      "   fitted from chi^2 of the SD-corrected data against wavelength,\n"
+      "   %d wavelength x %d resolution bins (\"points\" = bins used), one exponent per run;\n"
+      "   lambda_0 is set so that the term leaves the overall chi^2 unchanged\n"
+      "   (equal to the reference wavelength %.3f if the data were centred on it)\n\n"
+      "    Run points   SdLam  lambda_0  chi2(short lam)  chi2(long lam)\n",
+      nbins, NRESBIN, lref);
 
     int nfit = 0;
     for (int ir = 0; ir < nruns; ++ir) {
@@ -708,11 +733,29 @@ SDmodel CreateSDmodel(const std::vector<Run>& runlist,
       double sdlam = 0.5*slope*scale;
       // a runaway exponent means the fit is following something else
       sdlam = Max(-2.0, Min(2.0, sdlam));
-      sdc_full_run[ir].SetLambdaPower(sdlam, lref);
-      sdc_partial_run[ir].SetLambdaPower(sdlam, lref);
+      // Normalise: F(lambda) = (lambda/lref)^SdLam / C with
+      // C^2 = sum(delta^2) / sum(delta^2 (lambda/lref)^(-2 SdLam)), so that the
+      // mean of delta^2/F^2 over the residuals equals the mean of delta^2.
+      // F = (lambda/lambda_0)^SdLam with lambda_0 = lref * C^(1/SdLam).
+      double lam0 = lref;
+      if (std::abs(sdlam) > 1.0e-6) {
+        double s0 = 0.0, s1 = 0.0;
+        for (size_t k = 0; k < obsd2[ir].size(); ++k) {
+          s0 += obsd2[ir][k];
+          s1 += obsd2[ir][k]*std::exp(-2.0*sdlam*obsx[ir][k]);
+        }
+        if (s0 > 0.0 && s1 > 0.0) {
+          double logC = 0.5*std::log(s0/s1);
+          lam0 = lref*std::exp(logC/sdlam);
+        }
+      } else {
+        sdlam = 0.0;
+      }
+      sdc_full_run[ir].SetLambdaPower(sdlam, lam0);
+      sdc_partial_run[ir].SetLambdaPower(sdlam, lam0);
       ++nfit;
-      output.logTabPrintf(0, LOGFILE, "   %4d   %4d  %7.4f       %7.3f        %7.3f\n",
-                          ir+1, nb, sdlam, c_first, c_last);
+      output.logTabPrintf(0, LOGFILE, "   %4d   %4d  %7.4f  %8.3f       %7.3f        %7.3f\n",
+                          ir+1, nb, sdlam, lam0, c_first, c_last);
     }
     output.logTabPrintf(0, LOGFILE, "\n");
     return nfit;
