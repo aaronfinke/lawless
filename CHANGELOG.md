@@ -10,6 +10,23 @@ number.
 
 ## [Unreleased]
 
+## [0.1.8] - 2026-12-18
+
+### Fixed
+- **`SDCORRECTION ... SDLAMBDA` was fitted to the uncorrected sigmas.** The
+  wavelength exponent was fitted from the scaled sigma before the SdFac, SdB
+  and SdAdd correction. SdB and SdAdd act on the intensity, which varies with
+  wavelength through the spectrum, so the trend it fitted was not the trend of
+  the delivered sigmas: on LADI-III data the exponent had the wrong sign and
+  steepened chi^2(lambda), and on data without a trend it added one. The
+  residuals are now taken from the SD-corrected observations, as merged.
+- **`SDLAMBDA` changed the overall sigma level.** SdFac is not refitted after
+  the wavelength term, so the reference wavelength (`NORMLAMREF`) set the
+  overall level of sigma, and with most data far from it <I/sigma> was
+  inflated. The term is now normalised to leave the overall chi^2 unchanged,
+  by moving its reference wavelength, which the log reports as `lambda_0`.
+  Output without `SDLAMBDA` is unchanged.
+
 ### Added
 - **A ccp4i task for lawless** (`gui/ccp4i/`). `gui/ccp4i/install.sh`
   installs it into `~/.CCP4`, with no change to the CCP4 installation and no
@@ -211,7 +228,8 @@ monochromatic data are scaled exactly as by aimless.
   `ABSORPTION` on Laue data.
 - The unmerged output file carries a `LAMBDA` column when the input had one.
 
-[Unreleased]: https://github.com/aaronfinke/lawless/compare/v0.1.7...HEAD
+[Unreleased]: https://github.com/aaronfinke/lawless/compare/v0.1.8...HEAD
+[0.1.8]: https://github.com/aaronfinke/lawless/compare/v0.1.7...v0.1.8
 [0.1.7]: https://github.com/aaronfinke/lawless/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/aaronfinke/lawless/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/aaronfinke/lawless/compare/v0.1.4...v0.1.5
