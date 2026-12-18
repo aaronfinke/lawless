@@ -6,19 +6,32 @@ lawless HKLIN foo_in.mtz HKLOUT foo_out.mtz [XMLOUT foo.xml] <<EOF
 EOF
 ```
 
-lawless reads keywords from standard input. Input and output files may be
-assigned on the command line, and some of them (marked \*) may also be given as
-keywords.
+lawless reads keywords from standard input. The reflection files and the XML
+file may be assigned on the command line, and some of them (marked \*) may
+also be given as keywords.
 
 **Input files**
 :   `HKLIN`\*, `HKLREF`\*, `XYZIN`\*
 
 **Output files**
-:   `HKLOUT`\*, `XMLOUT`\*, `SCALES`\*, `ROGUES`\*, `TILEIMAGE`
+:   `HKLOUT`\*, `XMLOUT`\*
+
+The other output files have fixed names in the working directory. Naming one
+on the command line (`ROGUES myrogues`, say) is accepted but has no effect.
+Each can be renamed by an environment variable of the same name, and two of
+them by a keyword:
+
+**Other output files**
+:   `SCALES` (keyword [`DUMP`](../keywords/scaling.md#dump-and-restore)),
+    `ROGUES` (keyword [`ROGUES`](../keywords/files.md#rogues)), `TILEIMAGE`
 
 **Plot files, also represented in XMLOUT**
 :   `ROGUEPLOT`, `NORMPLOT`, `ANOMPLOT`, `CORRELPLOT`, and their gnuplot
     copies with the extension `.plt`; `LAMBDANORM.plt` for Laue data.
+
+```
+SCALES=run1.scales NORMPLOT=run1.normplot lawless HKLIN in.mtz HKLOUT out.mtz < deck
+```
 
 **Optional output reflection files**, otherwise named from `HKLOUT`
 :   `HKLOUTUNMERGED`, `SCALEPACK`, `SCALEPACKUNMERGED`

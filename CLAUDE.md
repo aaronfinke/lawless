@@ -939,6 +939,13 @@ The diagnostic survives without keeping the split.
 |---|---|---|---|
 | MaNDi, SNS | TOF Laue, stationary exposures, spherical Anger-camera array | CuZnSOD, dMPro-KB5, hCAII-Cu | `PROBE NEUTRON TOF`; 2.1-3.9 A band |
 | LADI-III, ILL | reactor quasi-Laue, **rotating crystal**, cylindrical image plate | TIM 2020 | `PROBE NEUTRON QUASILAUE`; 2.8-3.8 A band; C 1 2 1 |
+| PCS, LANSCE (defunct) | TOF Laue, two-chopper system (thermal < 1.5 A, cold > 1.5 A) | ca_thio (P2₁), xylanase II N44D (P2₁2₁2₁) | `PROBE NEUTRON TOF`; 0.72-6.30 A band; reduced with d*TREK; Chebyshev needs two ranges split at 1.5 A |
+| BioCARS, APS | pink-beam X-ray Laue | DHFR (P2₁2₁2₁), HEWL (P4₃2₁2) | `PROBE XRAY` (default); 0.95-1.30 A band; reduced with laue-dials |
+| BioMAX, MAX IV | **monochromatic** X-ray rotation, 0.7293 A | thaumatin (P4₁2₁2) | regression test only: XDS -> POINTLESS -> lawless vs AIMLESS, merged I agree to 1.5e-5 sigma |
+
+The lawless paper (arXiv:2611.28131) uses dMPro-KB5, the two TIM complexes
+(2PG, PGH), ca_thio, xylanase, DHFR and HEWL as its Laue datasets, and
+thaumatin as a monochromatic regression test.
 
 LADI is the useful counterpart to MaNDi: the crystal rotates between exposures,
 so the lab and crystal frames genuinely decouple, which the stationary MaNDi

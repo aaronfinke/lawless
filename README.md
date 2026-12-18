@@ -86,8 +86,16 @@ routes give identical output.
 | variable | default | |
 |---|---|---|
 | `CCP4_DIR` | `$CCP4`, then the newest `/Applications/ccp4-*` | CCP4 installation, optional |
-| `CCP4_SRC` | none | directory holding the clipper, libccp4 and mmdb2 sources, unpacked tarballs or a CCP4 source checkout |
+| `CCP4_SRC` | none | directory containing the unpacked clipper, libccp4 and mmdb2 source tarballs, or a CCP4 source checkout; the only place these headers are looked for outside system paths |
 | `CCTBX_DIR` | `$CONDA_PREFIX` | conda environment with `cctbx-base` |
+
+`CCP4_SRC` must be the directory that *contains* the unpacked source trees
+(`clipper-*`, `libccp4-*`, `mmdb2-*`): CMake looks one level down for the
+headers. `CCP4_DIR` supplies only libraries (from `lib/`) and Eigen; headers
+under `$CCP4_DIR/include` are not used for clipper, libccp4 or mmdb2. Libraries
+you have built and installed into a prefix of your own are found only if that
+prefix is a standard one (`/usr/local`, say) or is given as
+`-DCMAKE_PREFIX_PATH=<prefix>`.
 
 Each can be set as an environment variable or as `-D<name>=...` on the
 `cmake` command line. Exporting them (in `~/.zshrc`, say) means they survive a
